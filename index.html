@@ -33,8 +33,10 @@ const open=async h=>{const d=raw(h),b=new Uint8Array(await got),k=await crypto.s
  const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
  try{localStorage.setItem('door',h)}catch{}window.FK=h.slice(64);document.open();document.write(t);document.close()};
 const make=async a=>hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('papyeong-yun-family-tree'),iterations:300000},await crypto.subtle.importKey('raw',new TextEncoder().encode(a),'PBKDF2',false,['deriveBits']),512)));
+const AL=['e45020919ef9c87db9d5145670b61c83348e27e01a081a366ced894b4a080569ef85074a872812ae0c01de23ebbbc4c5601443a4805e23e1b5e7b439be80e694bc0e649ea6504898419a6a6bcb37346e2dff5045c95fba92ca7ab8e2'];
+const main=async h=>{for(const x of AL)try{const b=raw(x),k=await crypto.subtle.importKey('raw',raw(h).slice(0,32),'AES-GCM',false,['decrypt']);return hex(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}catch{}return h};
 $('f').onsubmit=async e=>{e.preventDefault();const a=$('a').value.normalize('NFC').replace(/\s/g,'').replace(/파$/,'');if(!a)return;$('b').disabled=true;say('');
- try{await open(await make(a))}catch(x){say(x==='net'?'인터넷 연결을 확인해 주세요.':'답이 다릅니다.');if(x==='net'){got=file();got.catch(()=>{})}$('b').disabled=false}};
+ try{await open(await main(await make(a)))}catch(x){say(x==='net'?'인터넷 연결을 확인해 주세요.':'답이 다릅니다.');if(x==='net'){got=file();got.catch(()=>{})}$('b').disabled=false}};
 let h;try{h=localStorage.getItem('door')}catch{}
 if(/^[0-9a-f]{128}$/.test(h||''))open(h).catch(()=>{$('f').hidden=false});else $('f').hidden=false;
 })()</script>
